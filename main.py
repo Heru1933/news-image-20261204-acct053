@@ -18,6 +18,7 @@ import sys
 from pathlib import Path
 
 IMAGE_NAME = "entry.png"
+PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 
 
 def _repo_dir():
@@ -49,6 +50,9 @@ def run():
     target_dir.mkdir(parents=True, exist_ok=True)
     target = target_dir / IMAGE_NAME
     data = source.read_bytes()
+    if data[:8] != PNG_MAGIC:
+        print("error: %s is not a PNG image" % IMAGE_NAME, file=sys.stderr)
+        return 1
     target.write_bytes(data)
     if _sha256(target) != _sha256(source):
         print("error: copied image differs from source", file=sys.stderr)
